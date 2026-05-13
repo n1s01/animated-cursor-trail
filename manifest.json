@@ -1,0 +1,9 @@
+{
+  "id": "animated-cursor-trail",
+  "name": "Animated Cursor Trail",
+  "version": "1.0.0",
+  "minAppVersion": "0.15.0",
+  "description": "Adds an animated editor cursor with blinking and cursor trail effects.",
+  "author": "n1s_01",
+  "isDesktopOnly": false
+}
