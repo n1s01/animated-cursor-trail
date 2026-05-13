@@ -1,0 +1,30 @@
+name: Check version before merge
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract version from manifest.json
+        id: version
+        run: echo "VERSION=$(jq -r .version manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Check if release already exists
+        run: |
+          HTTP_CODE=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$VERSION" --silent -H "Accept: application/vnd.github+json" -w "%{http_code}" -o /dev/null || true)
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "::error::Release '$VERSION' already exists. Bump the version in manifest.json before merging."
+            exit 1
+          fi
+          echo "Version '$VERSION' is available."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.VERSION }}
